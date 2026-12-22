@@ -75,3 +75,17 @@ ctest --test-dir build -C Release
 ```
 The VST3 is in `build/SpaceWheel_artefacts/Release/VST3`, the standalone in `.../Standalone`. The Windows installer
 script is `installer/SpaceWheel.iss` (the CI workflow builds it).
+
+## Installing (Windows, Mac and Linux)
+
+Every push builds all three on GitHub. Open the run under **Actions** and download from its artifacts:
+
+- **SpaceWheel-Windows** (from *Build*): run `SpaceWheel-Setup.exe`. The VST3 goes to `C:\Program Files\Common Files\VST3\uFx Audio`, the app to
+  `C:\Program Files\uFx Audio`, with a Desktop shortcut if you want one.
+  A copy from before the uFx Audio folder is removed. The bare VST3 is in the download too.
+- **SpaceWheel-Mac** (from *Build Mac*): open `SpaceWheel-Mac.pkg`, for Intel and Apple Silicon, macOS 11 or later. It installs the VST3, the Audio
+  Unit (Logic, GarageBand), and the app in *Applications / uFx Audio* with a Desktop shortcut if you want one. It is not signed with an Apple developer account, so the first time macOS
+  blocks it: open *System Settings > Privacy & Security* and click *Open Anyway*.
+- **SpaceWheel-Linux** (from *Build*): unpack `SpaceWheel-Linux.tar.gz` and run `./install.sh`. The VST3 goes to `~/.vst3/uFx Audio`, the app to
+  the applications menu, with a Desktop shortcut if you want one.
+  `./install.sh --uninstall` removes it. Built on Ubuntu 24.04 (needs glibc 2.39 or later).
