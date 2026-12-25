@@ -15,7 +15,7 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(JUCE)
 
 juce_add_plugin(SpaceWheel
-    COMPANY_NAME "uFx"
+    COMPANY_NAME "Umberfield Audio"
     PLUGIN_MANUFACTURER_CODE uFx1
     PLUGIN_CODE SpWh
     FORMATS VST3 Standalone AU
