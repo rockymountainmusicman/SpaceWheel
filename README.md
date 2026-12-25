@@ -1,12 +1,26 @@
 # SpaceWheel
 
-Five impulse responses on a wheel, and a motion program that moves your sound from one space to the next: in a
+Five spaces on a wheel, each an impulse response or a coded reverb, and a motion program that moves your sound from one space to the next: in a
 circle, back and forth, at random, in a step sequence you write, or by hand. It can follow the host's tempo or run free.
 Spread puts the left and right channels at different points of the wheel, so each ear hears a different space and the
 two chase each other around the stereo field. VST3 and standalone, mono or stereo.
 
 ## The five slots
-Each slot holds one impulse response (WAV, AIFF or FLAC, any sample rate, up to 20 seconds).
+Each slot holds one impulse response (WAV, AIFF or FLAC, any sample rate, up to 20 seconds), or a coded room that needs no file.
+**Source** sets what the slot plays:
+* **Real IR**: the impulse response itself, through a convolver. The truest, and the most work for the computer.
+* **Light IR**: the real first part of the IR (about 90 ms after its first sound, sample for sample), and then a coded tail tuned to it.
+* **Coded copy**: all code. SpaceWheel measures the IR (how loud each octave is, how long it rings, where the first echoes are)
+  and tunes its own reverb to match. The least work. Hold the mouse over the slot's name to see how close it came. An IR that
+  does not fade evenly (gated or reversed) is reported there, and is better left as the real IR.
+* **Coded rooms**: Radio Studio, Echo Chamber, Steel Plate, Dance Hall, Ballroom, Picture Palace, Train Station and Cathedral.
+  An IR that was loaded stays in the slot underneath, so you can go back to it.
+
+IRs shorter than about 0.2 s, such as speaker cabinets, have no tail to code and always play as they are. Sessions from before
+0.2.0 open with every slot on Real IR and sound the same as before.
+
+CPU for five slots that all ring (3.6 s stereo IRs, 48 kHz, one core of a 2.1 GHz Xeon): Real IR 21 %, Light IR 7 %, Coded copy 3 %.
+
 * **Load** a mono or stereo file. A file named like `Hall_L.wav` / `Hall_R.wav`, `Room Left` / `Room Right`,
   `Plate-L` / `Plate-R` or `Cab (L)` / `Cab (R)` loads together with its partner as one stereo IR.
 * **L+R** joins any two mono files into one stereo IR (the one named right goes right; different sample rates are matched).
@@ -17,6 +31,7 @@ Each slot holds one impulse response (WAV, AIFF or FLAC, any sample rate, up to 
 * **Level** and **Pan** for each space.
 * **Start** trims up to 500 ms off the start of the IR, **Length** sets how long it is (10 ms to 20 s, *Full* = all of it,
   with a short fade at the end) and **Size** stretches or squeezes it in time (50 to 200 %), like a bigger or smaller room.
+  In a light or coded space, Length sets how long the space rings instead of cutting it off.
   These work on a copy, never on your files.
 
 ## Folders
@@ -54,8 +69,8 @@ Up to 16 steps (**Steps** sets how many are played). For each step:
 Steps that point at an empty or switched-off slot are skipped.
 
 ## The wheel display
-The five spaces sit around a ring and light up by how much of each one you hear. The white dot is the left channel
-(and the whole signal when Spread is 0), the pink dot the right channel. The display redraws at most 20 times a second
+Each space has its figure on the wheel, which lights up by how much of it you hear. The ivory dot is the left channel
+(and the whole signal when Spread is 0), the red dot the right channel. The display redraws at most 20 times a second
 and only when something moves, so it costs next to nothing.
 
 ## Presets
@@ -64,8 +79,12 @@ your own. **Save** stores everything, including the impulse responses when *Stor
 `Documents / Umberfield Presets / SpaceWheel`. **Delete** moves one of your presets to the trash.
 
 ## Processing
-Each slot is a zero-latency convolver. A slot that is silent for longer than its tail is switched off until the wheel
+Each slot is a zero-latency convolver, a 16-line feedback delay network per channel (`Source/dsp/CodedSpace.h`), or both. A slot that is silent for longer than its tail is switched off until the wheel
 comes back to it, so only the spaces you can hear use the CPU.
+
+## The panel
+From the engraved SpaceWheel drawing in the Umberfield brand set. `art/make-panel.py` cuts it into the pictures in `Source/assets`.
+Fonts: Old Standard and Barlow Condensed (SIL Open Font License, texts in `Source/assets`).
 
 ## Build
 ```

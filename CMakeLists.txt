@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(SpaceWheel VERSION 0.1.0 LANGUAGES C CXX)
+project(SpaceWheel VERSION 0.2.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -39,15 +39,24 @@ if(APP_ICON_FILE)
     configure_file("${CMAKE_CURRENT_SOURCE_DIR}/icons/icon${APP_ICON_EXT}" "${APP_ICON_FILE}" COPYONLY)
 endif()
 
+juce_add_binary_data(SpaceWheelArt HEADER_NAME SpaceWheelArt.h NAMESPACE SpaceWheelArt SOURCES
+    Source/assets/panel.jpg
+    Source/assets/nodes.png
+    Source/assets/OldStandard-Bold.ttf
+    Source/assets/BarlowCondensed-SemiBold.ttf)
+set_target_properties(SpaceWheelArt PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
 target_sources(SpaceWheel PRIVATE
     Source/PluginProcessor.cpp
     Source/PluginProcessor.h
     Source/PluginEditor.cpp
     Source/PluginEditor.h
     Source/Look.h
+    Source/PrintLook.h
     Source/UserPresets.h
     Source/dsp/WheelDsp.h
-    Source/dsp/IrLibrary.h)
+    Source/dsp/IrLibrary.h
+    Source/dsp/CodedSpace.h)
 
 target_compile_definitions(SpaceWheel PUBLIC
     JUCE_WEB_BROWSER=0
@@ -61,6 +70,7 @@ endif()
 
 target_link_libraries(SpaceWheel
     PRIVATE
+        SpaceWheelArt
         juce::juce_audio_utils
         juce::juce_dsp
     PUBLIC
@@ -73,3 +83,6 @@ enable_testing()
 add_executable(SpaceWheelDspTest tests/DspTest.cpp)
 target_include_directories(SpaceWheelDspTest PRIVATE Source/dsp)
 add_test(NAME SpaceWheelDspTest COMMAND SpaceWheelDspTest)
+add_executable(SpaceWheelCodedTest tests/CodedTest.cpp)
+target_include_directories(SpaceWheelCodedTest PRIVATE Source/dsp)
+add_test(NAME SpaceWheelCodedTest COMMAND SpaceWheelCodedTest)
