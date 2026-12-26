@@ -6,6 +6,7 @@
 #include "dsp/WheelDsp.h"
 #include "dsp/IrLibrary.h"
 #include "dsp/CodedSpace.h"
+#include "bookends/Bookends.h"
 
 // SpaceWheel: five slots, each an impulse response or a coded reverb, and a motion program (rotate, ping-pong, random, a step sequence or a manual
 // morph) that moves the sound from one space to the next, in time with the host or free running. Spread lets the left
@@ -47,6 +48,7 @@ public:
     void setStateInformation (const void*, int) override;
 
     juce::AudioProcessorValueTreeState apvts;
+    umberfield::Bookends bookends { *this, apvts };   // the pedal's booster and Fetzer Valve, around the whole plugin
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
     static juce::String slotId (int slot, const char* what) { return "s" + juce::String (slot + 1) + what; }
     static juce::String stepId (int step, const char* what) { return "q" + juce::String (step + 1) + what; }

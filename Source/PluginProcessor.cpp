@@ -1,5 +1,6 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
+#include "bookends/BookendsStrip.h"
 
 using APF = juce::AudioParameterFloat;
 using APB = juce::AudioParameterBool;
@@ -104,7 +105,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout SpaceWheelProcessor::createL
 SpaceWheelProcessor::SpaceWheelProcessor()
     : AudioProcessor (BusesProperties().withInput ("Input", juce::AudioChannelSet::stereo(), true)
                                        .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
-      apvts (*this, nullptr, "SPACEWHEEL", createLayout())
+      apvts (*this, nullptr, "SPACEWHEEL", umberfield::Bookends::with (createLayout()))
 {
     auto raw = [this] (const juce::String& id) { return apvts.getRawParameterValue (id); };
     pMix = raw ("mix"); pOut = raw ("output"); pMode = raw ("mode"); pCurve = raw ("curve"); pTails = raw ("tails");
@@ -211,6 +212,7 @@ void SpaceWheelProcessor::handleAsyncUpdate()
 //==============================================================================
 void SpaceWheelProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
+    bookends.prepare (sampleRate);
     sr = sampleRate;
     maxBlock = juce::jmax (64, samplesPerBlock);
     procChannels = juce::jlimit (1, 2, getTotalNumOutputChannels());
@@ -254,6 +256,7 @@ void SpaceWheelProcessor::readSettings (wheel::Settings& s) const
 
 void SpaceWheelProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
 {
+    const auto bookended = bookends.around (buffer);
     juce::ScopedNoDenormals noDenormals;
     const int n = buffer.getNumSamples();
     const int numIn = getTotalNumInputChannels();
@@ -926,7 +929,7 @@ void SpaceWheelProcessor::applyPreset (int index)
     if (! juce::isPositiveAndBelow (index, (int) t.size())) return;
     const auto& p = t[(size_t) index];
 
-    for (auto* prm : getParameters())
+    for (auto* prm : umberfield::Bookends::others (getParameters()))
         if (auto* r = dynamic_cast<juce::RangedAudioParameter*> (prm))
         {
             const auto& id = r->paramID;
@@ -945,7 +948,7 @@ void SpaceWheelProcessor::applyPreset (int index)
 }
 
 //==============================================================================
-juce::AudioProcessorEditor* SpaceWheelProcessor::createEditor() { return new SpaceWheelEditor (*this); }
+juce::AudioProcessorEditor* SpaceWheelProcessor::createEditor() { return umberfield::withBookends (new SpaceWheelEditor (*this), apvts); }
 
 void SpaceWheelProcessor::getStateInformation (juce::MemoryBlock& dest)
 {
@@ -981,6 +984,7 @@ void SpaceWheelProcessor::getStateInformation (juce::MemoryBlock& dest)
 
 void SpaceWheelProcessor::setStateInformation (const void* data, int size)
 {
+    bookends.off();   // songs from before Bookends open without it
     auto xml = getXmlFromBinary (data, size);
     if (xml == nullptr || ! xml->hasTagName (apvts.state.getType())) return;
 
